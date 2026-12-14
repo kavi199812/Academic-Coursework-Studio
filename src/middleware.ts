@@ -18,29 +18,23 @@ async function hasValidSession(req: NextRequest): Promise<boolean> {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isAuthPage = pathname === "/login" || pathname === "/register";
   const isProtectedPage =
     pathname.startsWith("/dashboard") || pathname.startsWith("/project");
 
-  if (!isAuthPage && !isProtectedPage) {
+  if (!isProtectedPage) {
     return NextResponse.next();
   }
 
   const authenticated = await hasValidSession(req);
-
-  if (isProtectedPage && !authenticated) {
+  if (!authenticated) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  if (isAuthPage && authenticated) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/project/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/project/:path*"],
 };

@@ -9,11 +9,13 @@ import {
   Upload,
   ArrowRight,
 } from "lucide-react";
-import { getSession } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const session = await getSession();
-  if (session) {
+  const user = await getCurrentUser();
+  if (user) {
     redirect("/dashboard");
   }
 

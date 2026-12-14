@@ -12,7 +12,7 @@ export default async function ProjectWorkspacePage({
 }) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    redirect("/api/auth/logout");
   }
 
   const { id } = await params;
