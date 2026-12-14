@@ -4,9 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { createAnthropicClient } from "@/lib/claude";
 import {
-  ALLOWED_MODEL_IDS,
   DEFAULT_MODEL_ID,
   PARAGRAPH_REFINER_PROMPT,
+  isValidClaudeModelId,
 } from "@/lib/prompts";
 
 export const runtime = "nodejs";
@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
     }
 
     const { projectId, selectedText, sectionTitle, model } = parsed.data;
-    const selectedModel = ALLOWED_MODEL_IDS.has(model) ? model : DEFAULT_MODEL_ID;
+    const selectedModel = isValidClaudeModelId(model)
+      ? model.trim()
+      : DEFAULT_MODEL_ID;
 
     const project = await prisma.project.findFirst({
       where: { id: projectId, userId: user.id },

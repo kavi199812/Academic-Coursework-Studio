@@ -6,25 +6,32 @@ export interface ClaudeModelOption {
 
 export const CLAUDE_MODELS: ClaudeModelOption[] = [
   {
-    id: "claude-3-5-sonnet-latest",
-    label: "Claude 3.5 Sonnet (Latest)",
+    id: "claude-sonnet-4-6",
+    label: "Claude Sonnet 4.6",
     description: "Balanced academic writing and deep analytical synthesis",
   },
   {
-    id: "claude-3-7-sonnet-latest",
-    label: "Claude 3.7 Sonnet (Latest)",
-    description: "Extended reasoning and nuanced postgraduate analysis",
+    id: "claude-haiku-4-5",
+    label: "Claude Haiku 4.5",
+    description: "Fast, cost-efficient drafting and quick paragraph edits",
   },
   {
-    id: "claude-3-5-haiku-latest",
-    label: "Claude 3.5 Haiku (Latest)",
-    description: "Fast, cost-efficient drafting and quick paragraph edits",
+    id: "claude-sonnet-4-5",
+    label: "Claude Sonnet 4.5",
+    description: "Strong postgraduate analysis and structured reports",
+  },
+  {
+    id: "claude-opus-4-6",
+    label: "Claude Opus 4.6",
+    description: "Maximum analytical depth for complex frameworks",
   },
 ];
 
 export const DEFAULT_MODEL_ID = CLAUDE_MODELS[0].id;
 
-export const ALLOWED_MODEL_IDS = new Set(CLAUDE_MODELS.map((m) => m.id));
+export function isValidClaudeModelId(modelId: string): boolean {
+  return /^claude-[a-z0-9._-]{2,80}$/i.test(modelId.trim());
+}
 
 export const DEFAULT_SYSTEM_PROMPT = `You are a senior postgraduate business management academic advisor and subject-matter analyst.
 Your task is to draft rigorous, deeply analytical university coursework (MBA / Honours level) strictly grounded in the provided Facts & Data and citing ONLY the provided Academic References using Harvard in-text citation format (Author, Year).

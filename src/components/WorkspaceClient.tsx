@@ -30,7 +30,11 @@ import {
   BookMarked,
   Database,
 } from "lucide-react";
-import { CLAUDE_MODELS, DEFAULT_MODEL_ID } from "@/lib/prompts";
+import {
+  CLAUDE_MODELS,
+  ClaudeModelOption,
+  DEFAULT_MODEL_ID,
+} from "@/lib/prompts";
 import { countWords } from "@/lib/templates";
 import SettingsModal from "./SettingsModal";
 
@@ -148,6 +152,8 @@ export default function WorkspaceClient({
   const [mobileControlsOpen, setMobileControlsOpen] = useState(true);
 
   // Editor & Generation state
+  const [availableModels, setAvailableModels] =
+    useState<ClaudeModelOption[]>(CLAUDE_MODELS);
   const [model, setModel] = useState<string>(DEFAULT_MODEL_ID);
   const [editorMode, setEditorMode] = useState<"write" | "preview">("write");
   const [generating, setGenerating] = useState(false);
@@ -197,6 +203,27 @@ export default function WorkspaceClient({
     100,
     Math.round((totalBodyWords / Math.max(1, project.targetWords)) * 100)
   );
+
+  // Fetch live active Claude models from user's Anthropic account
+  const loadLiveModels = useCallback(() => {
+    fetch("/api/models", { cache: "no-store", credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.models?.length > 0) {
+          setAvailableModels(data.models);
+          setModel((current) =>
+            data.models.some((m: ClaudeModelOption) => m.id === current)
+              ? current
+              : data.models[0].id
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadLiveModels();
+  }, [loadLiveModels]);
 
   // Clear selection when switching sections
   useEffect(() => {
@@ -1051,7 +1078,7 @@ export default function WorkspaceClient({
                         disabled={generating}
                         className="w-full sm:w-auto max-w-full text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       >
-                        {CLAUDE_MODELS.map((m) => (
+                        {availableModels.map((m) => (
                           <option key={m.id} value={m.id}>
                             {m.label}
                           </option>
@@ -1324,6 +1351,7 @@ export default function WorkspaceClient({
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        onUpdated={loadLiveModels}
       />
     </div>
   );
