@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -77,6 +79,30 @@ export async function ensureDatabaseReady(): Promise<void> {
       await prisma.$executeRawUnsafe(`
         CREATE INDEX IF NOT EXISTS "Section_projectId_order_idx" ON "Section"("projectId", "order");
       `);
+
+      // Auto-seed admin user from env vars if configured and not yet created
+      const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+      const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+      const adminName = process.env.ADMIN_NAME?.trim() || "Studio Admin";
+      if (adminEmail && adminPassword) {
+        const existingAdmin = await prisma.user.findUnique({
+          where: { email: adminEmail },
+          select: { id: true },
+        });
+        if (!existingAdmin) {
+          const passwordHash = await bcrypt.hash(adminPassword, 12);
+          await prisma.user.create({
+            data: {
+              id: `c${crypto.randomBytes(12).toString("hex")}`,
+              email: adminEmail,
+              name: adminName,
+              passwordHash,
+              isAdmin: true,
+              canUseDefaultKey: true,
+            },
+          });
+        }
+      }
     })().catch((err) => {
       globalForPrisma.dbReadyPromise = undefined;
       throw err;
