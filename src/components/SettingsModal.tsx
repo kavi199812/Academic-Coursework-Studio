@@ -68,7 +68,10 @@ export default function SettingsModal({
     setApiKeyInput("");
     setLoading(true);
 
-    fetch("/api/settings")
+    fetch("/api/settings", {
+      cache: "no-store",
+      credentials: "same-origin",
+    })
       .then((r) => r.json())
       .then((data) => {
         if (data.error) {

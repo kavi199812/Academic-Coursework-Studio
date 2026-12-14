@@ -5,6 +5,12 @@ import { prisma } from "@/lib/db";
 import { decryptSecret, encryptSecret, maskApiKey } from "@/lib/crypto";
 import { DEFAULT_HUMANIZE_PROMPT, DEFAULT_SYSTEM_PROMPT } from "@/lib/prompts";
 
+export const dynamic = "force-dynamic";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, private",
+};
+
 const updateSettingsSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   apiKey: z.string().trim().optional(),
@@ -16,7 +22,10 @@ const updateSettingsSchema = z.object({
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Session expired or unauthorized. Please sign out and sign in again." },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   let maskedApiKey = "";
@@ -62,22 +71,25 @@ export async function GET() {
     }));
   }
 
-  return NextResponse.json({
-    settings: {
-      name: user.name,
-      email: user.email,
-      isAdmin: user.isAdmin,
-      canUseDefaultKey: user.canUseDefaultKey,
-      hasApiKey: Boolean(user.encryptedApiKey),
-      maskedApiKey,
-      defaultKeyAvailable: Boolean(process.env.DEFAULT_ANTHROPIC_API_KEY?.trim()),
-      systemPrompt: user.systemPrompt ?? DEFAULT_SYSTEM_PROMPT,
-      humanizePrompt: user.humanizePrompt ?? DEFAULT_HUMANIZE_PROMPT,
-      defaultSystemPrompt: DEFAULT_SYSTEM_PROMPT,
-      defaultHumanizePrompt: DEFAULT_HUMANIZE_PROMPT,
+  return NextResponse.json(
+    {
+      settings: {
+        name: user.name,
+        email: user.email,
+        isAdmin: user.isAdmin,
+        canUseDefaultKey: user.canUseDefaultKey,
+        hasApiKey: Boolean(user.encryptedApiKey),
+        maskedApiKey,
+        defaultKeyAvailable: Boolean(process.env.DEFAULT_ANTHROPIC_API_KEY?.trim()),
+        systemPrompt: user.systemPrompt ?? DEFAULT_SYSTEM_PROMPT,
+        humanizePrompt: user.humanizePrompt ?? DEFAULT_HUMANIZE_PROMPT,
+        defaultSystemPrompt: DEFAULT_SYSTEM_PROMPT,
+        defaultHumanizePrompt: DEFAULT_HUMANIZE_PROMPT,
+      },
+      managedUsers,
     },
-    managedUsers,
-  });
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function PUT(req: NextRequest) {

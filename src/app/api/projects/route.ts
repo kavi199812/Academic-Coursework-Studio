@@ -8,6 +8,8 @@ import {
   countWords,
 } from "@/lib/templates";
 
+export const dynamic = "force-dynamic";
+
 const createProjectSchema = z.object({
   title: z.string().trim().min(2, "Project title is required").max(200),
   moduleCode: z.string().trim().max(50).optional().default(""),
