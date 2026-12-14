@@ -164,11 +164,11 @@ export default function SettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[88dvh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-200">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900">
               Account &amp; AI Settings
             </h2>
             <p className="text-xs text-slate-500">
@@ -177,7 +177,7 @@ export default function SettingsModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
             aria-label="Close settings"
           >
             <X className="h-5 w-5" />
@@ -185,10 +185,10 @@ export default function SettingsModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-200 px-6 bg-slate-50/70 gap-1">
+        <div className="flex border-b border-slate-200 px-3 sm:px-6 bg-slate-50/70 gap-1 overflow-x-auto shrink-0">
           <button
             onClick={() => setTab("api")}
-            className={`flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
               tab === "api"
                 ? "border-indigo-600 text-indigo-600"
                 : "border-transparent text-slate-600 hover:text-slate-900"
@@ -199,7 +199,7 @@ export default function SettingsModal({
           </button>
           <button
             onClick={() => setTab("prompts")}
-            className={`flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
               tab === "prompts"
                 ? "border-indigo-600 text-indigo-600"
                 : "border-transparent text-slate-600 hover:text-slate-900"
@@ -211,7 +211,7 @@ export default function SettingsModal({
           {settings?.isAdmin && (
             <button
               onClick={() => setTab("admin")}
-              className={`flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                 tab === "admin"
                   ? "border-indigo-600 text-indigo-600"
                   : "border-transparent text-slate-600 hover:text-slate-900"
@@ -223,7 +223,7 @@ export default function SettingsModal({
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading ? (
             <div className="flex items-center justify-center py-12 text-slate-500 gap-2">
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -396,8 +396,8 @@ export default function SettingsModal({
                     </code>
                     .
                   </p>
-                  <div className="border border-slate-200 rounded-xl overflow-hidden">
-                    <table className="w-full text-sm text-left">
+                  <div className="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table className="w-full min-w-[420px] text-sm text-left">
                       <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
                         <tr>
                           <th className="px-4 py-2.5 font-medium">User</th>

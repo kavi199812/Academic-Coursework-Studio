@@ -35,16 +35,16 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/login"
-              className="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg transition-colors"
+              className="text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 px-2.5 sm:px-3 py-2 rounded-lg transition-colors"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-sm transition-colors"
+              className="text-xs sm:text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-lg shadow-sm transition-colors whitespace-nowrap"
             >
               Create Account
             </Link>
@@ -53,15 +53,15 @@ export default async function HomePage() {
       </header>
 
       <main className="flex-1">
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-20 pb-16 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium mb-6">
-            <Sparkles className="h-3.5 w-3.5" />
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-12 sm:pb-16 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-medium mb-5">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             Built for 6,000-Word MBA &amp; Honours Case Studies
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight max-w-3xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight max-w-3xl mx-auto">
             Structure, ground, and draft long-form academic coursework with precision.
           </h1>
-          <p className="mt-5 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-4 sm:mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             A dedicated 3-pane writing studio powered by Anthropic Claude. Ground every section in your verified facts and Harvard references, refine cadence paragraph-by-paragraph, and export university-formatted Word documents.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

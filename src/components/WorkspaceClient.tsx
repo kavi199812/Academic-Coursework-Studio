@@ -9,11 +9,14 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   Edit3,
   Eye,
   FileText,
+  Layers,
   Loader2,
   Pencil,
   Plus,
@@ -138,10 +141,11 @@ export default function WorkspaceClient({
     initialProject.sections[0]?.id || ""
   );
 
-  // Mobile responsive pane switcher
+  // Mobile responsive pane switcher & collapsible AI controls
   const [mobilePane, setMobilePane] = useState<"sections" | "editor" | "vault">(
     "editor"
   );
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(true);
 
   // Editor & Generation state
   const [model, setModel] = useState<string>(DEFAULT_MODEL_ID);
@@ -598,9 +602,9 @@ export default function WorkspaceClient({
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100 overflow-hidden">
+    <div className="h-[100dvh] flex flex-col bg-slate-100 overflow-hidden">
       {/* Top Workspace Header */}
-      <header className="h-14 bg-white border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-20">
+      <header className="h-14 bg-white border-b border-slate-200 px-2.5 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-20">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/dashboard"
@@ -663,36 +667,39 @@ export default function WorkspaceClient({
       </header>
 
       {/* Mobile / Tablet Pane Switcher */}
-      <div className="lg:hidden flex border-b border-slate-200 bg-white text-xs font-medium shrink-0">
+      <div className="lg:hidden grid grid-cols-3 border-b border-slate-200 bg-white text-xs font-medium shrink-0">
         <button
           onClick={() => setMobilePane("sections")}
-          className={`flex-1 py-2.5 text-center border-b-2 ${
+          className={`flex items-center justify-center gap-1.5 py-3 border-b-2 transition-colors ${
             mobilePane === "sections"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-indigo-600 text-indigo-600 bg-indigo-50/40"
               : "border-transparent text-slate-600"
           }`}
         >
-          Sections ({sections.length})
+          <Layers className="h-3.5 w-3.5" />
+          <span>Sections ({sections.length})</span>
         </button>
         <button
           onClick={() => setMobilePane("editor")}
-          className={`flex-1 py-2.5 text-center border-b-2 ${
+          className={`flex items-center justify-center gap-1.5 py-3 border-b-2 transition-colors ${
             mobilePane === "editor"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-indigo-600 text-indigo-600 bg-indigo-50/40"
               : "border-transparent text-slate-600"
           }`}
         >
-          Editor
+          <Edit3 className="h-3.5 w-3.5" />
+          <span>Editor</span>
         </button>
         <button
           onClick={() => setMobilePane("vault")}
-          className={`flex-1 py-2.5 text-center border-b-2 ${
+          className={`flex items-center justify-center gap-1.5 py-3 border-b-2 transition-colors ${
             mobilePane === "vault"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-indigo-600 text-indigo-600 bg-indigo-50/40"
               : "border-transparent text-slate-600"
           }`}
         >
-          Facts &amp; Refs
+          <Database className="h-3.5 w-3.5" />
+          <span>Facts &amp; Refs</span>
         </button>
       </div>
 
@@ -904,39 +911,53 @@ export default function WorkspaceClient({
         <main
           className={`${
             mobilePane === "editor" ? "flex" : "hidden"
-          } lg:flex flex-col flex-1 min-w-0 bg-slate-50 overflow-hidden`}
+          } lg:flex flex-col flex-1 min-w-0 bg-slate-50 overflow-y-auto lg:overflow-hidden`}
         >
           {activeSection ? (
             <>
               {/* Section Controls & Generation Bar */}
-              <div className="bg-white border-b border-slate-200 p-4 space-y-3 shrink-0">
+              <div className="bg-white border-b border-slate-200 p-3 sm:p-4 space-y-2.5 sm:space-y-3 shrink-0">
                 {errorBanner && (
                   <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <AlertCircle className="h-4 w-4 shrink-0" />
-                      <span>{errorBanner}</span>
+                      <span className="break-words">{errorBanner}</span>
                     </div>
                     <button
                       onClick={() => setErrorBanner("")}
-                      className="text-red-500 hover:text-red-800 font-medium"
+                      className="text-red-500 hover:text-red-800 font-medium shrink-0"
                     >
                       Dismiss
                     </button>
                   </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={activeSection.title}
                     onChange={(e) =>
                       updateActiveSectionField("title", e.target.value)
                     }
-                    className="flex-1 text-base font-semibold text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="flex-1 min-w-0 text-sm sm:text-base font-semibold text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="Section Title"
                   />
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setMobileControlsOpen((v) => !v)}
+                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 shrink-0"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>AI</span>
+                    {mobileControlsOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+
+                  <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                     <label className="text-xs text-slate-500">Target:</label>
                     <input
                       type="number"
@@ -956,92 +977,146 @@ export default function WorkspaceClient({
                   </div>
                 </div>
 
-                <div>
-                  <textarea
-                    rows={2}
-                    value={activeSection.instructions}
-                    onChange={(e) =>
-                      updateActiveSectionField("instructions", e.target.value)
-                    }
-                    placeholder="Section-specific instructions for Claude (e.g., frameworks to apply, arguments to emphasize, specific facts to connect)..."
-                    className="w-full px-3 py-2 text-xs text-slate-700 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                  />
-                </div>
+                <div
+                  className={`${
+                    mobileControlsOpen ? "block" : "hidden"
+                  } lg:block space-y-2.5`}
+                >
+                  <div className="flex sm:hidden items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <label className="text-xs text-slate-500">Target:</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={50000}
+                        step={50}
+                        value={activeSection.targetWords}
+                        onChange={(e) =>
+                          updateActiveSectionField(
+                            "targetWords",
+                            Number(e.target.value)
+                          )
+                        }
+                        className="w-20 px-2 py-1 text-xs font-medium text-slate-800 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      />
+                      <span className="text-xs text-slate-500">words</span>
+                    </div>
 
-                {/* Model Selector + Generate Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={model}
-                      onChange={(e) => setModel(e.target.value)}
-                      disabled={generating}
-                      className="text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    >
-                      {CLAUDE_MODELS.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.label} ({m.id})
-                        </option>
-                      ))}
-                    </select>
-
-                    {!generating ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleGenerate("standard")}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition-colors"
-                        >
-                          <FileText className="h-3.5 w-3.5 text-slate-500" />
-                          Generate (Standard)
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleGenerate("humanize")}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-xs transition-colors"
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Generate &amp; Auto-Humanize (2-Step)
-                        </button>
-                      </>
-                    ) : (
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
                       <button
                         type="button"
-                        onClick={handleStopGeneration}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium"
+                        onClick={() => setEditorMode("write")}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                          editorMode === "write"
+                            ? "bg-white text-slate-900 shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
                       >
-                        <Square className="h-3 w-3 fill-current" />
-                        Stop
+                        <Edit3 className="h-3 w-3" />
+                        Write
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => setEditorMode("preview")}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                          editorMode === "preview"
+                            ? "bg-white text-slate-900 shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        <Eye className="h-3 w-3" />
+                        Preview
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Write / Preview Toggle */}
-                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setEditorMode("write")}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                        editorMode === "write"
-                          ? "bg-white text-slate-900 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      <Edit3 className="h-3 w-3" />
-                      Write
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditorMode("preview")}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                        editorMode === "preview"
-                          ? "bg-white text-slate-900 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      <Eye className="h-3 w-3" />
-                      Preview
-                    </button>
+                  <div>
+                    <textarea
+                      rows={2}
+                      value={activeSection.instructions}
+                      onChange={(e) =>
+                        updateActiveSectionField("instructions", e.target.value)
+                      }
+                      placeholder="Section-specific instructions for Claude (e.g., frameworks to apply, arguments to emphasize, specific facts to connect)..."
+                      className="w-full px-3 py-2 text-xs text-slate-700 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                    />
+                  </div>
+
+                  {/* Model Selector + Generate Buttons */}
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pt-0.5">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+                      <select
+                        value={model}
+                        onChange={(e) => setModel(e.target.value)}
+                        disabled={generating}
+                        className="w-full sm:w-auto max-w-full text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      >
+                        {CLAUDE_MODELS.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      {!generating ? (
+                        <div className="grid grid-cols-1 sm:flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleGenerate("standard")}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition-colors"
+                          >
+                            <FileText className="h-3.5 w-3.5 text-slate-500" />
+                            Generate (Standard)
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleGenerate("humanize")}
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-xs transition-colors"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Generate &amp; Auto-Humanize (2-Step)
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleStopGeneration}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-medium"
+                        >
+                          <Square className="h-3 w-3 fill-current" />
+                          Stop
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Write / Preview Toggle (Desktop/Tablet) */}
+                    <div className="hidden sm:inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 self-start sm:self-auto">
+                      <button
+                        type="button"
+                        onClick={() => setEditorMode("write")}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                          editorMode === "write"
+                            ? "bg-white text-slate-900 shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        <Edit3 className="h-3 w-3" />
+                        Write
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditorMode("preview")}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                          editorMode === "preview"
+                            ? "bg-white text-slate-900 shadow-2xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        <Eye className="h-3 w-3" />
+                        Preview
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1056,7 +1131,7 @@ export default function WorkspaceClient({
 
               {/* Floating Paragraph-Level Refiner Bar */}
               {selectionRange && editorMode === "write" && (
-                <div className="mx-4 mt-3 px-3.5 py-2 rounded-xl bg-slate-900 text-white shadow-lg flex items-center justify-between gap-3 shrink-0">
+                <div className="mx-3 sm:mx-4 mt-3 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
                   <div className="text-xs">
                     <span className="font-semibold text-indigo-300">
                       {countWords(selectionRange.text)} words selected
@@ -1066,7 +1141,7 @@ export default function WorkspaceClient({
                       verbatim
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectionRange(null)}
@@ -1094,8 +1169,8 @@ export default function WorkspaceClient({
               )}
 
               {/* Main Editor / Preview Surface */}
-              <div className="flex-1 overflow-y-auto p-4">
-                <div className="max-w-4xl mx-auto h-full flex flex-col bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+              <div className="flex-1 lg:overflow-y-auto p-3 sm:p-4">
+                <div className="max-w-4xl mx-auto min-h-[380px] lg:min-h-0 lg:h-full flex flex-col bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
                   {editorMode === "write" ? (
                     <textarea
                       ref={textareaRef}
@@ -1107,11 +1182,11 @@ export default function WorkspaceClient({
                       onMouseUp={handleEditorSelect}
                       onKeyUp={handleEditorSelect}
                       placeholder="Start writing your academic section here, or click 'Generate & Auto-Humanize (2-Step)' above. Highlight any paragraph to refine its cadence..."
-                      className="flex-1 w-full p-6 text-[15px] font-serif leading-7 text-slate-800 focus:outline-none resize-none"
+                      className="flex-1 w-full min-h-[340px] lg:min-h-0 p-4 sm:p-6 text-[15px] font-serif leading-7 text-slate-800 focus:outline-none resize-none"
                     />
                   ) : (
                     <div
-                      className="flex-1 p-6 overflow-y-auto font-serif text-[15px]"
+                      className="flex-1 p-4 sm:p-6 overflow-y-auto font-serif text-[15px]"
                       dangerouslySetInnerHTML={{
                         __html: activeSection.content.trim()
                           ? renderSimpleMarkdown(activeSection.content)
@@ -1121,7 +1196,7 @@ export default function WorkspaceClient({
                   )}
 
                   {/* Editor Footer Status */}
-                  <div className="px-5 py-2 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs text-slate-500">
+                  <div className="px-4 sm:px-5 py-2 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs text-slate-500">
                     <span>
                       Section words:{" "}
                       <strong className="text-slate-800">
@@ -1148,10 +1223,10 @@ export default function WorkspaceClient({
         <aside
           className={`${
             mobilePane === "vault" ? "flex" : "hidden"
-          } lg:flex flex-col w-full lg:w-80 xl:w-96 bg-white border-l border-slate-200 shrink-0 overflow-hidden`}
+          } lg:flex flex-col w-full lg:w-80 xl:w-96 bg-white border-l border-slate-200 shrink-0 overflow-y-auto lg:overflow-hidden`}
         >
           {/* Facts & Data Box */}
-          <div className="flex-1 flex flex-col min-h-0 border-b border-slate-200">
+          <div className="min-h-[280px] lg:min-h-0 flex-1 flex flex-col border-b border-slate-200">
             <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <Database className="h-4 w-4 text-indigo-600" />
@@ -1204,7 +1279,7 @@ export default function WorkspaceClient({
           </div>
 
           {/* Academic References Box */}
-          <div className="flex-1 flex flex-col min-h-0">
+          <div className="min-h-[280px] lg:min-h-0 flex-1 flex flex-col">
             <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <BookMarked className="h-4 w-4 text-amber-600" />

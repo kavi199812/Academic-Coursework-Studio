@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -13,6 +13,12 @@ export const metadata: Metadata = {
     "Multi-user AI-assisted academic writing workspace for long-form university coursework and case studies.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body
-        className="font-sans min-h-screen bg-slate-50 text-slate-900"
+        className="font-sans min-h-[100dvh] bg-slate-50 text-slate-900 overflow-x-hidden"
         suppressHydrationWarning
       >
         {children}
