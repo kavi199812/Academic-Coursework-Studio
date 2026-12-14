@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { prisma } from "./db";
+import { prisma, ensureDatabaseReady } from "./db";
 
 export const SESSION_COOKIE_NAME = "acs_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
@@ -87,6 +87,8 @@ export async function getSession() {
 export async function getCurrentUser() {
   const session = await getSession();
   if (!session) return null;
+
+  await ensureDatabaseReady();
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId },

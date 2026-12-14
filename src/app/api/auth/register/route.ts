@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { prisma, ensureDatabaseReady } from "@/lib/db";
 import { hashPassword, setSessionCookie, signSessionToken } from "@/lib/auth";
 
 const registerSchema = z.object({
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await ensureDatabaseReady();
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       return NextResponse.json(

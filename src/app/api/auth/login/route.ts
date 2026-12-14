@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { prisma, ensureDatabaseReady } from "@/lib/db";
 import {
   setSessionCookie,
   signSessionToken,
@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await ensureDatabaseReady();
     const { email, password } = parsed.data;
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
